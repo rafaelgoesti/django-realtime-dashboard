@@ -6,3 +6,4 @@ psycopg[binary]>=3.2,<4.0
 redis>=5.2,<7.0
 django-environ>=0.12,<1.0
 django-cors-headers>=4.7,<5.0
+django-prometheus>=2.3,<3.0

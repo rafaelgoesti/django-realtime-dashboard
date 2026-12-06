@@ -10,7 +10,11 @@ type RealtimeEvent = {
 
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'offline';
 
-const websocketBaseUrl = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8000';
+const websocketBaseUrl = import.meta.env.VITE_WS_URL || (
+  import.meta.env.DEV
+    ? 'ws://localhost:8000'
+    : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`
+);
 
 function createSocketUrl(path: string) {
   const url = new URL(path, websocketBaseUrl);

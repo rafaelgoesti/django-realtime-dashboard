@@ -1,0 +1,19 @@
+{$DOMAIN} {
+	encode zstd gzip
+	log {
+		output stdout
+		format json
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	@django path /api/* /admin/* /ws/*
+	reverse_proxy @django backend:8000
+	reverse_proxy frontend:80
+}

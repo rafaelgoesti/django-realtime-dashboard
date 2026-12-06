@@ -1,0 +1,24 @@
+groups:
+  - name: realtime-dashboard
+    rules:
+      - alert: DashboardDependencyUnavailable
+        expr: up{job=~"dashboard-backend|postgres|redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} está indisponível"
+          description: "Prometheus não consegue coletar métricas do alvo {{ $labels.instance }}."
+
+      - alert: DashboardBackendHighErrorRate
+        expr: |
+          sum(rate(django_http_responses_total_by_status{status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(django_http_responses_total_by_status[5m])), 1)
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taxa de erro 5xx acima de 5%"
+          description: "A taxa de respostas 5xx passou de 5% durante cinco minutos."

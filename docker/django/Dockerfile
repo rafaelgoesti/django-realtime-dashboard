@@ -1,14 +1,21 @@
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
 
 COPY backend/requirements/ /app/requirements/
-RUN pip install --no-cache-dir -r /app/requirements/base.txt
+RUN pip install -r /app/requirements/production.txt
 
 COPY backend/ /app/
+
+RUN useradd --system --create-home --shell /usr/sbin/nologin django \
+    && mkdir -p /app/staticfiles \
+    && chown -R django:django /app
+
+USER django
 
 EXPOSE 8000
 
