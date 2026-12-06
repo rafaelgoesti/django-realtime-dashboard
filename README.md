@@ -26,3 +26,5 @@ As configurações são selecionadas por `DJANGO_SETTINGS_MODULE` (`config.setti
 ## Dashboard
 
 `GET /api/dashboard/metrics/` retorna as contagens de usuários e usuários ativos para administradores autenticados. A conexão autenticada em `ws://localhost:8000/ws/dashboard/` entrega o snapshot inicial e recebe o evento `metrics.updated` após alterações relevantes nos usuários.
+
+Notificações ficam persistidas por usuário. `GET /api/notifications/` lista as notificações do usuário autenticado e `POST /api/notifications/<id>/read/` marca uma delas como lida. O serviço `create_notification()` cria e publica o evento `notification.created` em `ws://localhost:8000/ws/notifications/` após a confirmação da transação.
