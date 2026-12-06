@@ -29,4 +29,4 @@ Com PostgreSQL e Redis disponíveis conforme as URLs locais em `.env`, rode `pyt
 
 O histórico do usuário autenticado está em `GET /api/dashboard/activity/`. O serviço `record_activity()` registra ações e metadados; a API retorna somente os registros do próprio usuário.
 
-Notificações ficam persistidas por usuário. `GET /api/notifications/` lista as notificações do usuário autenticado e `POST /api/notifications/<id>/read/` marca uma delas como lida. O serviço `create_notification()` cria e publica o evento `notification.created` em `ws://localhost:8000/ws/notifications/` após a confirmação da transação.
+Notificações ficam persistidas por usuário. `GET /api/notifications/` lista as notificações do usuário autenticado e `POST /api/notifications/<id>/read/` marca uma delas como lida. O serviço `create_notification()` cria e publica o evento `notification.created` em `ws://localhost:8000/ws/notifications/` após a confirmação da transação. Passe `idempotency_key` para impedir notificações duplicadas para o mesmo usuário; o Outbox mantém eventos pendentes e o serviço `outbox-worker` tenta enviá-los novamente com backoff quando o Redis falha.

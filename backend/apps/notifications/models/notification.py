@@ -13,12 +13,20 @@ class Notification(models.Model):
     )
     title = models.CharField(max_length=120)
     message = models.TextField()
+    idempotency_key = models.CharField(max_length=100, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     read_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["user", "-created_at"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "idempotency_key"],
+                condition=~models.Q(idempotency_key=""),
+                name="unique_notification_idempotency_key_per_user",
+            )
+        ]
 
     def __str__(self) -> str:
         return self.title
