@@ -24,13 +24,15 @@
 
 Este acompanhamento registra o que já foi implementado no repositório. Uma etapa só é considerada validada quando a infraestrutura necessária também está disponível.
 
-- **Fase 1 — Fundação:** Django, settings por ambiente, apps, Ruff/Pytest e README estão configurados. `manage.py check` passou. O PostgreSQL está configurado por `DATABASE_URL`, mas a conexão local ainda falha por senha inválida.
-- **Fase 2 — Infraestrutura real-time:** ASGI, Channels, Redis Channel Layer e rotas/consumers de dashboard e notificações estão configurados. Ainda falta validar conexão e entrega de mensagens com Redis em execução.
-- **Fase 3 — Indicadores:** consulta, API, evento `metrics.updated` e autorização para administradores estão implementados. A integração com o banco ainda depende de corrigir a conexão PostgreSQL.
-- **Fase 4 — Notificações:** modelo, migration, API de listagem/leitura e publicação pós-commit implementados. A migration foi gerada, mas ainda não aplicada ao PostgreSQL local. Histórico de atividades, deduplicação e Outbox seguem pendentes.
-- **Fases 5 a 8:** ainda não iniciadas.
+**Legenda:** ✅ concluído · 🟡 em andamento · ⏳ pendente
 
-**Commits recentes:** `026b4e9` fundação; `fa1ff5e` WebSocket do dashboard; `eccadb3` métricas; `07d25dd` notificações.
+- 🟡 **Fase 1 — Fundação:** Django, settings por ambiente, apps, Ruff/Pytest e README estão configurados. `manage.py check` ✅ passou. O PostgreSQL está configurado por `DATABASE_URL`, mas a conexão local ainda falha por senha inválida.
+- 🟡 **Fase 2 — Infraestrutura real-time:** ASGI, Channels, Redis Channel Layer e rotas/consumers de dashboard e notificações estão configurados. Ainda falta validar conexão e entrega de mensagens com Redis em execução.
+- 🟡 **Fase 3 — Indicadores:** consulta, API, evento `metrics.updated` e autorização para administradores estão implementados. A integração com o banco ainda depende de corrigir a conexão PostgreSQL.
+- 🟡 **Fase 4 — Notificações:** modelo, migration, API de listagem/leitura e publicação pós-commit implementados. A migration foi gerada, mas ainda não aplicada ao PostgreSQL local. Histórico de atividades, deduplicação e Outbox seguem pendentes.
+- ⏳ **Fases 5 a 8:** ainda não iniciadas.
+
+**Commits recentes:** ✅ `026b4e9` fundação · ✅ `fa1ff5e` WebSocket do dashboard · ✅ `eccadb3` métricas · ✅ `07d25dd` notificações · ✅ `f1af269` acompanhamento da arquitetura.
 
 ------------------------------------------------------------------------
 
@@ -1302,25 +1304,25 @@ de cada fase.
 
 ## Fase 1 --- Fundação
 
--   [x] Criar monorepo.
--   [x] Criar ambiente virtual Python.
--   [x] Inicializar Django.
--   [x] Separar settings por ambiente.
+-   ✅ Criar monorepo.
+-   ✅ Criar ambiente virtual Python.
+-   ✅ Inicializar Django.
+-   ✅ Separar settings por ambiente.
 -   [ ] Configurar PostgreSQL.
--   [x] Criar aplicações Django.
--   [x] Configurar Ruff e Pytest.
--   [x] Criar README inicial.
+-   ✅ Criar aplicações Django.
+-   ✅ Configurar Ruff e Pytest.
+-   ✅ Criar README inicial.
 
-**Entrega:** backend Django inicializado; `manage.py check` passou. A conexão PostgreSQL e os testes de integração ainda estão pendentes.
+**Entrega:** backend Django inicializado; `manage.py check` ✅ passou. A conexão PostgreSQL e os testes de integração ainda estão pendentes.
 
 ## Fase 2 --- Infraestrutura real-time
 
--   [x] Configurar ASGI.
--   [x] Instalar Django Channels.
+-   ✅ Configurar ASGI.
+-   ✅ Instalar Django Channels.
 -   [ ] Configurar Redis.
--   [x] Configurar Channel Layer.
+-   ✅ Configurar Channel Layer.
 -   [ ] Criar Consumer de teste.
--   [x] Configurar WebSocket Routing.
+-   ✅ Configurar WebSocket Routing.
 -   [ ] Testar conexão e envio de mensagem.
 
 **Entrega:** pendente até validar handshake e envio/recebimento com Redis em execução.
@@ -1329,19 +1331,19 @@ de cada fase.
 
 -   [ ] Definir modelos.
 -   [ ] Criar Services.
--   [x] Criar Selectors.
--   [x] Criar endpoints REST.
--   [x] Implementar transações.
--   [x] Criar eventos.
--   [x] Implementar autorização por usuário.
+-   ✅ Criar Selectors.
+-   ✅ Criar endpoints REST.
+-   ✅ Implementar transações.
+-   ✅ Criar eventos.
+-   ✅ Implementar autorização por usuário.
 
 **Entrega:** endpoints e eventos implementados; validação funcional com PostgreSQL pendente.
 
 ## Fase 4 --- Eventos e notificações
 
--   [x] Definir contrato de eventos.
--   [x] Publicar após commit.
--   [x] Criar notificações persistentes.
+-   ✅ Definir contrato de eventos.
+-   ✅ Publicar após commit.
+-   ✅ Criar notificações persistentes.
 -   [ ] Criar histórico de atividades.
 -   [ ] Implementar deduplicação.
 -   [ ] Implementar Outbox para eventos críticos.
