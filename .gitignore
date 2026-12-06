@@ -7,5 +7,7 @@ venv/
 node_modules/
 dist/
 build/
+frontend/playwright-report/
+frontend/test-results/
 
 /ARQUITETURA_DJANGO_REALTIME_DASHBOARD.md

@@ -43,6 +43,26 @@ Para criar um usuário administrador, rode `docker compose exec backend python m
 
 O frontend mantém conexões autenticadas em `/ws/dashboard/` (administradores) e `/ws/notifications/` (usuários autenticados). Eventos `metrics.updated` atualizam o cache do dashboard; `notification.created` atualiza a lista via API. Ao reconectar, o cliente sincroniza indicadores, atividades e notificações pela REST API.
 
+## Verificações
+
+Os testes backend usam SQLite em memória e Redis em memória, sem depender do Compose:
+
+```bash
+source .venv/bin/activate
+pytest
+```
+
+No frontend, rode `npm test`, `npm run build`, `npm run lint` e `npm run test:e2e` dentro de `frontend/`. O E2E usa respostas simuladas da API; o smoke test de carga usa a API real.
+
+Para executar o cenário k6 (requer Docker e um usuário administrador temporário):
+
+```bash
+export K6_USERNAME=seu_usuario_admin
+export K6_PASSWORD=sua_senha
+docker run --rm --network host -v "$PWD/tests/load:/scripts:ro" \
+  -e K6_USERNAME -e K6_PASSWORD grafana/k6 run /scripts/dashboard.js
+```
+
 O histórico do usuário autenticado está em `GET /api/dashboard/activity/`. O serviço `record_activity()` registra ações e metadados; a API retorna somente os registros do próprio usuário.
 
 Notificações ficam persistidas por usuário. `GET /api/notifications/` lista as notificações do usuário autenticado e `POST /api/notifications/<id>/read/` marca uma delas como lida. O serviço `create_notification()` cria e publica o evento `notification.created` em `ws://localhost:8000/ws/notifications/` após a confirmação da transação. Passe `idempotency_key` para impedir notificações duplicadas para o mesmo usuário; o Outbox mantém eventos pendentes e o serviço `outbox-worker` tenta enviá-los novamente com backoff quando o Redis falha.
