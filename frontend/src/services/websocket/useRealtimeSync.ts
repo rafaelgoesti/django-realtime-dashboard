@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { DashboardMetrics, SessionUser } from '../../types/api';
+import { playRealtimeSound } from './realtimeSound';
 
 type RealtimeEvent = {
   event: string;
@@ -96,6 +97,7 @@ export function useRealtimeSync(user: SessionUser): RealtimeSyncResult {
             queryClient.setQueryData<DashboardMetrics>(['dashboard-metrics'], event.data);
           }
           if (event.event === 'notification.created') {
+            playRealtimeSound('notification');
             void queryClient.invalidateQueries({ queryKey: ['notifications'] });
             if (typeof event.data === 'object' && event.data !== null) {
               const notification = event.data as Partial<RealtimeNotification>;
@@ -107,6 +109,7 @@ export function useRealtimeSync(user: SessionUser): RealtimeSyncResult {
             }
           }
           if (event.event === 'activity.created') {
+            playRealtimeSound('activity');
             void queryClient.invalidateQueries({ queryKey: ['activity'] });
           }
         } catch {

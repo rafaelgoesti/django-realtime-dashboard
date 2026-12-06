@@ -7,12 +7,15 @@ import {
   LogOut,
   Menu,
   Radio,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { SessionUser } from '../types/api';
 import { signOut } from '../services/api/auth';
 import { useRealtimeSync } from '../services/websocket/useRealtimeSync';
+import { isRealtimeSoundEnabled, setRealtimeSoundEnabled } from '../services/websocket/realtimeSound';
 
 const navigation = [
   { to: '/', label: 'Visão geral', icon: LayoutDashboard, end: true },
@@ -30,6 +33,7 @@ export function AppShell({ user }: { user: SessionUser }) {
   const location = useLocation();
   const queryClient = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(isRealtimeSoundEnabled);
   const { connectionState: realtimeState, latestNotification } = useRealtimeSync(user);
   const [dismissedNotificationId, setDismissedNotificationId] = useState<string | null>(null);
 
@@ -111,6 +115,20 @@ export function AppShell({ user }: { user: SessionUser }) {
               <span className={`size-2 rounded-full ${realtimeState === 'connected' ? 'bg-emerald-500' : realtimeState === 'offline' ? 'bg-rose-500' : 'animate-pulse bg-amber-500'}`} />
               {realtimeState === 'connected' ? 'Ao vivo' : realtimeState === 'offline' ? 'Reconectando' : 'Conectando'}
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                const nextValue = !soundEnabled;
+                setRealtimeSoundEnabled(nextValue);
+                setSoundEnabled(nextValue);
+              }}
+              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+              aria-label={soundEnabled ? 'Silenciar avisos sonoros' : 'Ativar avisos sonoros'}
+              aria-pressed={soundEnabled}
+              title={soundEnabled ? 'Som ligado' : 'Som desligado'}
+            >
+              {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            </button>
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold">{user?.username}</p>
               <p className="text-xs text-slate-500">{user?.is_staff ? 'Administrador' : 'Membro'}</p>
