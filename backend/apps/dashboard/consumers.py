@@ -1,7 +1,8 @@
+from uuid import uuid4
+
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.utils import timezone
-from uuid import uuid4
 
 from apps.dashboard.selectors.metrics import get_dashboard_metrics
 

@@ -15,7 +15,9 @@ def publish_metrics_update() -> None:
     """Send fresh metrics to each active staff user's private group."""
     channel_layer = get_channel_layer()
     if channel_layer is None:
-        logger.error("Dashboard metrics event could not be sent: no channel layer configured")
+        logger.error(
+            "Dashboard metrics event could not be sent: no channel layer configured"
+        )
         return
 
     event = {
@@ -25,14 +27,14 @@ def publish_metrics_update() -> None:
         "occurred_at": timezone.now().isoformat(),
         "data": get_dashboard_metrics(),
     }
-    staff_ids = get_user_model().objects.filter(is_active=True, is_staff=True).values_list(
-        "pk", flat=True
+    staff_ids = (
+        get_user_model()
+        .objects.filter(is_active=True, is_staff=True)
+        .values_list("pk", flat=True)
     )
 
     for user_id in staff_ids.iterator():
         try:
-            async_to_sync(channel_layer.group_send)(
-                f"dashboard_user_{user_id}", event
-            )
+            async_to_sync(channel_layer.group_send)(f"dashboard_user_{user_id}", event)
         except Exception:
             logger.exception("Failed to publish dashboard metrics for user %s", user_id)

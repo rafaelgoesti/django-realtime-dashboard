@@ -26,10 +26,10 @@ Este acompanhamento registra o que já foi implementado no repositório. Uma eta
 
 **Legenda:** ✅ concluído · 🟡 em andamento · ⏳ pendente
 
-- 🟡 **Fase 1 — Fundação:** Django, settings por ambiente, apps, Ruff/Pytest e README estão configurados. `manage.py check` ✅ passou. O PostgreSQL está configurado por `DATABASE_URL`, mas a conexão local ainda falha por senha inválida.
-- 🟡 **Fase 2 — Infraestrutura real-time:** ASGI, Channels, Redis Channel Layer e rotas/consumers de dashboard e notificações estão configurados. Ainda falta validar conexão e entrega de mensagens com Redis em execução.
-- 🟡 **Fase 3 — Indicadores:** consulta, API, evento `metrics.updated` e autorização para administradores estão implementados. A integração com o banco ainda depende de corrigir a conexão PostgreSQL.
-- 🟡 **Fase 4 — Notificações:** modelo, migration, API de listagem/leitura e publicação pós-commit implementados. A migration foi gerada, mas ainda não aplicada ao PostgreSQL local. Histórico de atividades, deduplicação e Outbox seguem pendentes.
+- ✅ **Fase 1 — Fundação:** Django, settings por ambiente, apps, Ruff/Pytest, README e PostgreSQL via Compose estão configurados. `manage.py check` e as migrations passaram no PostgreSQL do Compose.
+- 🟡 **Fase 2 — Infraestrutura real-time:** ASGI, Channels, Redis Channel Layer e consumers/rotas estão configurados. PostgreSQL e Redis estão saudáveis no Compose; ainda falta validar handshake e entrega de mensagens WebSocket.
+- 🟡 **Fase 3 — Indicadores:** consulta, API, evento `metrics.updated` e autorização para administradores estão implementados. A validação autenticada do endpoint e do fluxo WebSocket ainda está pendente.
+- 🟡 **Fase 4 — Notificações:** modelo, migration aplicada, API de listagem/leitura e publicação pós-commit implementados. Histórico de atividades, deduplicação e Outbox seguem pendentes.
 - ⏳ **Fases 5 a 8:** ainda não iniciadas.
 
 **Commits recentes:** ✅ `026b4e9` fundação · ✅ `fa1ff5e` WebSocket do dashboard · ✅ `eccadb3` métricas · ✅ `07d25dd` notificações · ✅ `f1af269` acompanhamento da arquitetura.
@@ -524,7 +524,7 @@ DATABASES = {
 
 REDIS_URL = env(
     "REDIS_URL",
-    default="redis://localhost:6379/0",
+    default="redis://localhost:6382/0",
 )
 
 CHANNEL_LAYERS = {
@@ -1038,8 +1038,8 @@ um `WebSocketManager` compartilhado e incluir:
 
   Serviço       Responsabilidade        Porta local
   ------------- --------------------- -------------
-  PostgreSQL    Persistência                   5432
-  Redis         Channel Layer/cache            6379
+  PostgreSQL    Persistência                   5436 (container: 5432)
+  Redis         Channel Layer/cache            6382 (container: 6379)
   Django ASGI   REST e WebSockets              8000
   Vite          Frontend                       5173
 
@@ -1053,7 +1053,9 @@ services:
     environment:
       POSTGRES_DB: realtime_db
       POSTGRES_USER: realtime_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-dev-password}
+    ports:
+      - "${DB_PORT:-5436}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -1062,37 +1064,35 @@ services:
         - pg_isready -U realtime_user -d realtime_db
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   redis:
     image: redis:7-alpine
     restart: unless-stopped
     command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6382}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
-      retries: 5
+      retries: 10
 
   backend:
     build:
       context: .
-      dockerfile: docker/backend/Dockerfile
-    command:
-      - daphne
-      - -b
-      - 0.0.0.0
-      - -p
-      - "8000"
-      - config.asgi:application
+      dockerfile: docker/django/Dockerfile
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://realtime_user:${DB_PASSWORD}@db:5432/realtime_db
+      DATABASE_URL: postgresql://realtime_user:${DB_PASSWORD:-local-dev-password}@db:5432/realtime_db
       REDIS_URL: redis://redis:6379/0
       DJANGO_SETTINGS_MODULE: config.settings.development
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+      python -m daphne -b 0.0.0.0 -p 8000 config.asgi:application"
     ports:
       - "8000:8000"
     depends_on:
@@ -1110,13 +1110,13 @@ Este Compose é uma base local. Em produção, não exponha PostgreSQL/Redis
 publicamente, utilize segredos gerenciados, TLS, backups, políticas de
 rede e imagens fixadas por digest.
 
-## 12.3 `docker/backend/Dockerfile`
+## 12.3 `docker/django/Dockerfile`
 
 ``` dockerfile
 FROM python:3.13-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
@@ -1129,14 +1129,7 @@ COPY backend/ /app/
 
 EXPOSE 8000
 
-CMD [
-  "daphne",
-  "-b",
-  "0.0.0.0",
-  "-p",
-  "8000",
-  "config.asgi:application"
-]
+CMD ["python", "-m", "daphne", "-b", "0.0.0.0", "-p", "8000", "config.asgi:application"]
 ```
 
 O contexto do build deve ser a raiz do monorepo, pois o Dockerfile copia
@@ -1150,11 +1143,13 @@ DEBUG=True
 
 ALLOWED_HOSTS=localhost,127.0.0.1
 
-DB_PASSWORD=replace-this-password
+DB_PASSWORD=local-dev-password
+DB_PORT=5436
+REDIS_PORT=6382
 
-DATABASE_URL=postgresql://realtime_user:replace-this-password@localhost:5432/realtime_db
+DATABASE_URL=postgresql://realtime_user:local-dev-password@localhost:5436/realtime_db
 
-REDIS_URL=redis://localhost:6379/0
+REDIS_URL=redis://localhost:6382/0
 
 VITE_API_URL=http://localhost:8000/api
 VITE_WS_URL=ws://localhost:8000
@@ -1162,7 +1157,8 @@ VITE_WS_URL=ws://localhost:8000
 
 No Docker Compose, o backend utiliza os hostnames internos `db` e
 `redis`. Para executar Django diretamente no host, use `localhost` e
-certifique-se de que as portas dos serviços estejam publicadas.
+certifique-se de que as portas `5436` e `6382` estejam publicadas. A senha
+`local-dev-password` é apenas para desenvolvimento local.
 
 Variáveis `VITE_*` são incorporadas ao bundle do navegador. Nunca
 coloque segredos nelas.
@@ -1308,24 +1304,24 @@ de cada fase.
 -   ✅ Criar ambiente virtual Python.
 -   ✅ Inicializar Django.
 -   ✅ Separar settings por ambiente.
--   [ ] Configurar PostgreSQL.
+-   ✅ Configurar PostgreSQL.
 -   ✅ Criar aplicações Django.
 -   ✅ Configurar Ruff e Pytest.
 -   ✅ Criar README inicial.
 
-**Entrega:** backend Django inicializado; `manage.py check` ✅ passou. A conexão PostgreSQL e os testes de integração ainda estão pendentes.
+**Entrega:** backend Django inicializado; PostgreSQL via Compose saudável, migrations aplicadas e `manage.py check` ✅ passou. Testes de integração ainda pendentes.
 
 ## Fase 2 --- Infraestrutura real-time
 
 -   ✅ Configurar ASGI.
 -   ✅ Instalar Django Channels.
--   [ ] Configurar Redis.
+-   ✅ Configurar Redis.
 -   ✅ Configurar Channel Layer.
--   [ ] Criar Consumer de teste.
+-   ✅ Criar consumers para dashboard e notificações.
 -   ✅ Configurar WebSocket Routing.
 -   [ ] Testar conexão e envio de mensagem.
 
-**Entrega:** pendente até validar handshake e envio/recebimento com Redis em execução.
+**Entrega:** infraestrutura e consumers estão ativos; falta validar handshake e envio/recebimento WebSocket.
 
 ## Fase 3 --- Backend de indicadores
 
@@ -1337,7 +1333,7 @@ de cada fase.
 -   ✅ Criar eventos.
 -   ✅ Implementar autorização por usuário.
 
-**Entrega:** endpoints e eventos implementados; validação funcional com PostgreSQL pendente.
+**Entrega:** endpoints e eventos implementados; validação autenticada e WebSocket pendentes.
 
 ## Fase 4 --- Eventos e notificações
 
@@ -1348,7 +1344,7 @@ de cada fase.
 -   [ ] Implementar deduplicação.
 -   [ ] Implementar Outbox para eventos críticos.
 
-**Entrega:** notificações persistentes e publicação pós-commit implementadas; histórico, deduplicação, Outbox e validação com Redis/PostgreSQL pendentes.
+**Entrega:** notificações persistentes e publicação pós-commit implementadas; histórico, deduplicação e Outbox pendentes.
 
 ## Fase 5 --- Frontend
 

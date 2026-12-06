@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 """Django's command-line utility."""
+
 import os
 import sys
 
@@ -9,7 +10,10 @@ def main():
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
-        raise ImportError("Django is not installed. Install backend/requirements/development.txt first.") from exc
+        raise ImportError(
+            "Django is not installed. Install "
+            "backend/requirements/development.txt first."
+        ) from exc
     execute_from_command_line(sys.argv)
 
 

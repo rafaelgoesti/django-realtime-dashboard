@@ -1,9 +1,12 @@
-import environ
 from pathlib import Path
+
+import environ
 
 env = environ.Env()
 BASE_DIR = Path(__file__).resolve().parents[2]
-environ.Env.read_env(BASE_DIR.parent / ".env")
+ENV_FILE = BASE_DIR.parent / ".env"
+if ENV_FILE.is_file():
+    environ.Env.read_env(ENV_FILE)
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env.bool("DEBUG", default=False)
@@ -80,7 +83,11 @@ REST_FRAMEWORK = {
 }
 
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": (
+            "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+        )
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},

@@ -2,26 +2,26 @@
 
 Dashboard administrativo com Django, Django REST Framework, Channels, PostgreSQL e Redis.
 
-## Backend
+## Ambiente local com Docker
 
-Crie o ambiente virtual, instale as dependências e configure o arquivo local `.env` a partir do exemplo:
+```bash
+cp -n .env.example .env
+docker compose up --build
+```
+
+O Compose sobe PostgreSQL, Redis e Django ASGI. As migrations são aplicadas na inicialização. A API e os WebSockets ficam disponíveis na porta `8000`; PostgreSQL e Redis usam as portas locais `5436` e `6382` para evitar conflito com serviços já instalados.
+
+## Backend sem Docker
+
+Crie um ambiente virtual e instale as dependências:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements/development.txt
-cp .env.example .env
 ```
 
-Com PostgreSQL e Redis disponíveis conforme as URLs em `.env`, inicialize o banco e suba o servidor ASGI:
-
-```bash
-cd backend
-python manage.py migrate
-python -m daphne -b 0.0.0.0 -p 8000 config.asgi:application
-```
-
-As configurações são selecionadas por `DJANGO_SETTINGS_MODULE` (`config.settings.development` por padrão no `manage.py`). Em produção, use `config.settings.production` e configure segredos, hosts e HTTPS.
+Com PostgreSQL e Redis disponíveis conforme as URLs locais em `.env`, rode `python manage.py migrate` e `python -m daphne -b 0.0.0.0 -p 8000 config.asgi:application` a partir de `backend/`. As configurações são selecionadas por `DJANGO_SETTINGS_MODULE` (`config.settings.development` por padrão no `manage.py`). Em produção, use `config.settings.production` e configure segredos, hosts e HTTPS.
 
 ## Dashboard
 
