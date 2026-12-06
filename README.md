@@ -35,6 +35,10 @@ npm run dev
 
 O frontend usa `http://localhost:8000/api` por padrão. A autenticação usa a sessão Django e cookies CSRF.
 
+## Produção
+
+A stack de produção usa imagens separadas, Caddy para HTTPS/WSS e Nginx para servir os assets do frontend. O PostgreSQL e o Redis ficam na rede interna do Compose. Preparação do domínio, secrets, publicação GHCR, monitoramento, backups e restauração estão no [runbook de produção](docs/RUNBOOK_PRODUCAO.md).
+
 Para criar um usuário administrador, rode `docker compose exec backend python manage.py createsuperuser`. O frontend oferece login em `http://localhost:5173`; a API de sessão está em `/api/accounts/session/` e o endpoint `/api/accounts/csrf/` inicializa o cookie CSRF.
 
 ## Dashboard

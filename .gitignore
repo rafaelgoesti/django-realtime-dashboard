@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 *.sqlite3
 .env
+.env.production
 .venv/
 venv/
 node_modules/
@@ -9,5 +10,7 @@ dist/
 build/
 frontend/playwright-report/
 frontend/test-results/
+/secrets/
+/backups/
 
 /ARQUITETURA_DJANGO_REALTIME_DASHBOARD.md
