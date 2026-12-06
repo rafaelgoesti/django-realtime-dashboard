@@ -27,7 +27,10 @@ if settings.DEBUG:
         path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
         path(
             "api/docs/",
-            SpectacularSwaggerView.as_view(url_name="schema"),
+            SpectacularSwaggerView.as_view(
+                url_name="schema",
+                template_name_js="drf_spectacular/swagger_ui_csrf.js",
+            ),
             name="swagger-ui",
         ),
         path(
