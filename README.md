@@ -23,6 +23,20 @@ pip install -r backend/requirements/development.txt
 
 Com PostgreSQL e Redis disponíveis conforme as URLs locais em `.env`, rode `python manage.py migrate` e `python -m daphne -b 0.0.0.0 -p 8000 config.asgi:application` a partir de `backend/`. As configurações são selecionadas por `DJANGO_SETTINGS_MODULE` (`config.settings.development` por padrão no `manage.py`). Em produção, use `config.settings.production` e configure segredos, hosts e HTTPS.
 
+## Frontend
+
+Em outro terminal, instale as dependências e inicie o Vite:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+O frontend usa `http://localhost:8000/api` por padrão. A autenticação usa a sessão Django e cookies CSRF.
+
+Para criar um usuário administrador, rode `docker compose exec backend python manage.py createsuperuser`. O frontend oferece login em `http://localhost:5173`; a API de sessão está em `/api/accounts/session/` e o endpoint `/api/accounts/csrf/` inicializa o cookie CSRF.
+
 ## Dashboard
 
 `GET /api/dashboard/metrics/` retorna as contagens de usuários e usuários ativos para administradores autenticados. A conexão autenticada em `ws://localhost:8000/ws/dashboard/` entrega o snapshot inicial e recebe o evento `metrics.updated` após alterações relevantes nos usuários.
