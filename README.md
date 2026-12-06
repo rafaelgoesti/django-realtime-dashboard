@@ -1,16 +1,24 @@
-# Realtime Dashboard
+# Django Real-Time Dashboard
 
-## Backend Django
+Dashboard administrativo com Django, Django REST Framework, Channels, PostgreSQL e Redis.
 
-O projeto Django fica em `backend/`, com configurações separadas em `config/settings/` e apps de domínio em `apps/`.
+## Backend
+
+Crie o ambiente virtual, instale as dependências e configure o arquivo local `.env` a partir do exemplo:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements/development.txt
+cp .env.example .env
+```
+
+Com PostgreSQL e Redis disponíveis conforme as URLs em `.env`, inicialize o banco e suba o servidor ASGI:
 
 ```bash
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements/development.txt
 python manage.py migrate
-python manage.py runserver
+python -m daphne -b 0.0.0.0 -p 8000 config.asgi:application
 ```
 
-O servidor usa `config.settings.development` por padrão. Para produção, defina `DJANGO_SETTINGS_MODULE=config.settings.production`, configure `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` e `REDIS_URL`.
+As configurações são selecionadas por `DJANGO_SETTINGS_MODULE` (`config.settings.development` por padrão no `manage.py`). Em produção, use `config.settings.production` e configure segredos, hosts e HTTPS.

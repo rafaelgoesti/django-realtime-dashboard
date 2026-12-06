@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["backend"]
+python_files = ["test_*.py", "*_tests.py", "tests.py"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "DJ", "UP"]

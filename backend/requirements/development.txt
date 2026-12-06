@@ -1,1 +1,10 @@
 -r base.txt
+pytest>=8.3,<9.0
+pytest-django>=4.11,<5.0
+pytest-asyncio>=1.0,<2.0
+pytest-cov>=6.2,<7.0
+ruff>=0.12,<1.0
+mypy>=1.16,<2.0
+django-stubs>=5.2,<6.0
+django-stubs-ext>=5.2,<6.0
+ipython>=9.3,<10.0
