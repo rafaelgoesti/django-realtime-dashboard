@@ -32,7 +32,7 @@ Este acompanhamento registra o que já foi implementado no repositório. Uma eta
 - 🟡 **Fase 4 — Notificações:** modelo, migration aplicada, API de listagem/leitura e publicação pós-commit implementados. Histórico de atividades, deduplicação e Outbox seguem pendentes.
 - ⏳ **Fases 5 a 8:** ainda não iniciadas.
 
-**Commits recentes:** ✅ `026b4e9` fundação · ✅ `fa1ff5e` WebSocket do dashboard · ✅ `eccadb3` métricas · ✅ `07d25dd` notificações · ✅ `f1af269` acompanhamento da arquitetura.
+**Commits recentes:** ✅ `026b4e9` fundação · ✅ `fa1ff5e` WebSocket do dashboard · ✅ `eccadb3` métricas · ✅ `07d25dd` notificações · ✅ `f1af269` acompanhamento da arquitetura · ✅ `24bd5a1` ambiente local com Docker Compose.
 
 ------------------------------------------------------------------------
 
