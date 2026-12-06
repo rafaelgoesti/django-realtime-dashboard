@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Activity,
@@ -30,7 +30,17 @@ export function AppShell({ user }: { user: SessionUser }) {
   const location = useLocation();
   const queryClient = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const realtimeState = useRealtimeSync(user);
+  const { connectionState: realtimeState, latestNotification } = useRealtimeSync(user);
+  const [dismissedNotificationId, setDismissedNotificationId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!latestNotification) return;
+    const timer = window.setTimeout(
+      () => setDismissedNotificationId(latestNotification.id),
+      7000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [latestNotification]);
 
   async function handleSignOut() {
     await signOut();
@@ -118,6 +128,24 @@ export function AppShell({ user }: { user: SessionUser }) {
             </button>
           </div>
         </header>
+
+        {latestNotification && latestNotification.id !== dismissedNotificationId && (
+          <div role="status" className="fixed right-5 top-20 z-40 w-[min(24rem,calc(100vw-2.5rem))] rounded-xl border border-indigo-100 bg-white p-4 shadow-xl shadow-slate-900/10">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-slate-900">{latestNotification.title}</p>
+                <p className="mt-1 text-sm text-slate-600">{latestNotification.message}</p>
+              </div>
+              <button
+                onClick={() => setDismissedNotificationId(latestNotification.id)}
+                className="text-xs font-medium text-slate-500 hover:text-slate-900"
+                aria-label="Fechar notificação"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        )}
 
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden" onClick={() => setMobileMenuOpen(false)}>

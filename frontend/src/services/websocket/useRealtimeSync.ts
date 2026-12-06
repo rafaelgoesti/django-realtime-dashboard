@@ -8,6 +8,17 @@ type RealtimeEvent = {
   data: unknown;
 };
 
+type RealtimeNotification = {
+  id: string;
+  title: string;
+  message: string;
+};
+
+export type RealtimeSyncResult = {
+  connectionState: ConnectionState;
+  latestNotification: RealtimeNotification | null;
+};
+
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'offline';
 
 const websocketBaseUrl = import.meta.env.VITE_WS_URL || (
@@ -35,9 +46,10 @@ function isDashboardMetrics(value: unknown): value is DashboardMetrics {
   return typeof metrics.total_users === 'number' && typeof metrics.active_users === 'number';
 }
 
-export function useRealtimeSync(user: SessionUser): ConnectionState {
+export function useRealtimeSync(user: SessionUser): RealtimeSyncResult {
   const queryClient = useQueryClient();
   const [states, setStates] = useState<Record<string, ConnectionState>>({});
+  const [latestNotification, setLatestNotification] = useState<RealtimeNotification | null>(null);
 
   useEffect(() => {
     let disposed = false;
@@ -47,6 +59,7 @@ export function useRealtimeSync(user: SessionUser): ConnectionState {
     const currentStates: Record<string, ConnectionState> = {};
     const channels = [
       ...(user.is_staff ? [{ key: 'dashboard', path: '/ws/dashboard/' }] : []),
+      { key: 'activity', path: '/ws/activity/' },
       { key: 'notifications', path: '/ws/notifications/' },
     ];
 
@@ -84,6 +97,17 @@ export function useRealtimeSync(user: SessionUser): ConnectionState {
           }
           if (event.event === 'notification.created') {
             void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+            if (typeof event.data === 'object' && event.data !== null) {
+              const notification = event.data as Partial<RealtimeNotification>;
+              if (typeof notification.id === 'string'
+                && typeof notification.title === 'string'
+                && typeof notification.message === 'string') {
+                setLatestNotification(notification as RealtimeNotification);
+              }
+            }
+          }
+          if (event.event === 'activity.created') {
+            void queryClient.invalidateQueries({ queryKey: ['activity'] });
           }
         } catch {
           // Ignore malformed frames; the REST refresh on reconnect restores state.
@@ -124,11 +148,14 @@ export function useRealtimeSync(user: SessionUser): ConnectionState {
     };
   }, [queryClient, user.id, user.is_staff]);
 
-  const expectedConnections = user.is_staff ? 2 : 1;
+  const expectedConnections = user.is_staff ? 3 : 2;
+  let connectionState: ConnectionState;
   if (Object.keys(states).length >= expectedConnections
-    && Object.values(states).every((state) => state === 'connected')) return 'connected';
-  if (Object.values(states).some((state) => state === 'reconnecting')) return 'reconnecting';
-  if (Object.values(states).some((state) => state === 'offline')) return 'offline';
-  return 'connecting';
+    && Object.values(states).every((state) => state === 'connected')) connectionState = 'connected';
+  else if (Object.values(states).some((state) => state === 'reconnecting')) connectionState = 'reconnecting';
+  else if (Object.values(states).some((state) => state === 'offline')) connectionState = 'offline';
+  else connectionState = 'connecting';
+
+  return { connectionState, latestNotification };
 }
 
