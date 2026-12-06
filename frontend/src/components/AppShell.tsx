@@ -12,6 +12,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import type { SessionUser } from '../types/api';
 import { signOut } from '../services/api/auth';
+import { useRealtimeSync } from '../services/websocket/useRealtimeSync';
 
 const navigation = [
   { to: '/', label: 'Visão geral', icon: LayoutDashboard, end: true },
@@ -29,6 +30,7 @@ export function AppShell({ user }: { user: SessionUser }) {
   const location = useLocation();
   const queryClient = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const realtimeState = useRealtimeSync(user);
 
   async function handleSignOut() {
     await signOut();
@@ -95,6 +97,10 @@ export function AppShell({ user }: { user: SessionUser }) {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 text-xs text-slate-500 md:flex" title="Estado da conexão em tempo real">
+              <span className={`size-2 rounded-full ${realtimeState === 'connected' ? 'bg-emerald-500' : realtimeState === 'offline' ? 'bg-rose-500' : 'animate-pulse bg-amber-500'}`} />
+              {realtimeState === 'connected' ? 'Ao vivo' : realtimeState === 'offline' ? 'Reconectando' : 'Conectando'}
+            </div>
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold">{user?.username}</p>
               <p className="text-xs text-slate-500">{user?.is_staff ? 'Administrador' : 'Membro'}</p>

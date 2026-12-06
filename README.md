@@ -41,6 +41,8 @@ Para criar um usuário administrador, rode `docker compose exec backend python m
 
 `GET /api/dashboard/metrics/` retorna as contagens de usuários e usuários ativos para administradores autenticados. A conexão autenticada em `ws://localhost:8000/ws/dashboard/` entrega o snapshot inicial e recebe o evento `metrics.updated` após alterações relevantes nos usuários.
 
+O frontend mantém conexões autenticadas em `/ws/dashboard/` (administradores) e `/ws/notifications/` (usuários autenticados). Eventos `metrics.updated` atualizam o cache do dashboard; `notification.created` atualiza a lista via API. Ao reconectar, o cliente sincroniza indicadores, atividades e notificações pela REST API.
+
 O histórico do usuário autenticado está em `GET /api/dashboard/activity/`. O serviço `record_activity()` registra ações e metadados; a API retorna somente os registros do próprio usuário.
 
 Notificações ficam persistidas por usuário. `GET /api/notifications/` lista as notificações do usuário autenticado e `POST /api/notifications/<id>/read/` marca uma delas como lida. O serviço `create_notification()` cria e publica o evento `notification.created` em `ws://localhost:8000/ws/notifications/` após a confirmação da transação. Passe `idempotency_key` para impedir notificações duplicadas para o mesmo usuário; o Outbox mantém eventos pendentes e o serviço `outbox-worker` tenta enviá-los novamente com backoff quando o Redis falha.
