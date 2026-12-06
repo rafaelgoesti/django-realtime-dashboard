@@ -35,7 +35,7 @@ npm run dev
 
 O frontend usa `http://localhost:8000/api` por padrão. A autenticação usa a sessão Django e cookies CSRF.
 
-Em desenvolvimento, a documentação Swagger fica em `http://localhost:8000/api/docs/` e o schema OpenAPI em `http://localhost:8000/api/schema/`. A interface envia CSRF automaticamente; use `POST /api/accounts/session/` para iniciar sessão e depois `POST /api/notifications/` para disparar uma notificação. Os endpoints de documentação ficam desativados em produção.
+Em desenvolvimento, a documentação Swagger fica em `http://localhost:8000/api/docs/` e o schema OpenAPI em `http://localhost:8000/api/schema/`. A interface envia CSRF automaticamente; use `POST /api/accounts/session/` para iniciar sessão, recarregue a página Swagger para obter o token CSRF renovado pelo login e depois use `POST /api/notifications/` para disparar uma notificação. Os endpoints de documentação ficam desativados em produção.
 
 ## Produção
 

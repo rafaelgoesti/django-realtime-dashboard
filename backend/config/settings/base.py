@@ -107,15 +107,6 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_SETTINGS": {
         "deepLinking": True,
         "persistAuthorization": True,
-        "requestInterceptor": (
-            "request => fetch('/api/accounts/csrf/', {credentials: 'same-origin'})"
-            ".then(response => response.json()).then(({csrfToken}) => {"
-            "request.credentials = 'same-origin';"
-            "if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes("
-            "request.method.toUpperCase())) "
-            "request.headers['X-CSRFToken'] = csrfToken;"
-            "return request;})"
-        ),
     },
 }
 
