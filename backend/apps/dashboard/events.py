@@ -6,13 +6,11 @@ from channels.layers import get_channel_layer
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
-from apps.dashboard.selectors.metrics import get_dashboard_metrics
-
 logger = logging.getLogger(__name__)
 
 
-def publish_metrics_update() -> None:
-    """Send fresh metrics to each active staff user's private group."""
+def publish_metrics_update(data: dict[str, int]) -> None:
+    """Send a metrics snapshot to each active staff user's private group."""
     channel_layer = get_channel_layer()
     if channel_layer is None:
         logger.error(
@@ -25,7 +23,7 @@ def publish_metrics_update() -> None:
         "version": 1,
         "event_id": str(uuid4()),
         "occurred_at": timezone.now().isoformat(),
-        "data": get_dashboard_metrics(),
+        "data": data,
     }
     staff_ids = (
         get_user_model()
