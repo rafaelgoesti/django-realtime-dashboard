@@ -35,6 +35,8 @@ npm run dev
 
 O frontend usa `http://localhost:8000/api` por padrão. A autenticação usa a sessão Django e cookies CSRF.
 
+Em desenvolvimento, a documentação Swagger fica em `http://localhost:8000/api/docs/` e o schema OpenAPI em `http://localhost:8000/api/schema/`. A interface envia CSRF automaticamente; use `POST /api/accounts/session/` para iniciar sessão e depois `POST /api/notifications/` para disparar uma notificação. Os endpoints de documentação ficam desativados em produção.
+
 ## Produção
 
 A stack de produção usa imagens separadas, Caddy para HTTPS/WSS e Nginx para servir os assets do frontend. O PostgreSQL e o Redis ficam na rede interna do Compose. Preparação do domínio, secrets, publicação GHCR, monitoramento, backups e restauração estão no [runbook de produção](docs/RUNBOOK_PRODUCAO.md).

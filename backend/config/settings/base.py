@@ -21,6 +21,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
     "channels",
     "corsheaders",
     "django_prometheus",
@@ -82,12 +84,39 @@ CSRF_TRUSTED_ORIGINS = env.list(
 )
 
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Django Real-Time Dashboard API",
+    "DESCRIPTION": (
+        "API para sessão, indicadores, atividades e notificações do dashboard. "
+        "A interface Swagger usa a sessão Django e envia o token CSRF automaticamente."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "persistAuthorization": True,
+        "requestInterceptor": (
+            "request => fetch('/api/accounts/csrf/', {credentials: 'same-origin'})"
+            ".then(response => response.json()).then(({csrfToken}) => {"
+            "request.credentials = 'same-origin';"
+            "if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes("
+            "request.method.toUpperCase())) "
+            "request.headers['X-CSRFToken'] = csrfToken;"
+            "return request;})"
+        ),
+    },
 }
 
 AUTH_PASSWORD_VALIDATORS = [

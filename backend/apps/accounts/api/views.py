@@ -4,13 +4,14 @@ from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.http import require_GET
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework.exceptions import NotAuthenticated
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_401_UNAUTHORIZED
 from rest_framework.views import APIView
 
-from apps.accounts.api.serializers import SessionUserSerializer
+from apps.accounts.api.serializers import SessionLoginSerializer, SessionUserSerializer
 
 
 @require_GET
@@ -20,6 +21,17 @@ def csrf_token(request):
 
 
 @method_decorator(csrf_protect, name="dispatch")
+@extend_schema_view(
+    get=extend_schema(responses=SessionUserSerializer),
+    post=extend_schema(
+        request=SessionLoginSerializer,
+        responses={
+            200: SessionUserSerializer,
+            401: OpenApiResponse(description="Usuário ou senha inválidos."),
+        },
+    ),
+    delete=extend_schema(responses={204: None}),
+)
 class SessionView(APIView):
     permission_classes = [AllowAny]
 

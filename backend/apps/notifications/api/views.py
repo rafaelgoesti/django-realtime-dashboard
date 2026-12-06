@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.generics import ListAPIView
@@ -23,6 +24,12 @@ class NotificationPagination(LimitOffsetPagination):
     max_limit = 100
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=NotificationCreateSerializer,
+        responses={201: NotificationSerializer},
+    )
+)
 class NotificationListView(ListAPIView):
     permission_classes = [IsAuthenticated]
     pagination_class = NotificationPagination
@@ -55,6 +62,7 @@ class NotificationListView(ListAPIView):
 class NotificationReadView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=None, responses=NotificationSerializer)
     def post(self, request, notification_id):
         try:
             notification = mark_notification_as_read(
